@@ -6,8 +6,8 @@ import json
 import tempfile
 from pathlib import Path
 
-from ..celery_app import celery
-from ..config import settings
+from apps.api.celery_app import celery
+from apps.api.config import settings
 
 
 @celery.task(name="forgeos.index_repository")

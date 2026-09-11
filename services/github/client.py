@@ -7,6 +7,7 @@ server-side; callers never forward the PAT to the model.
 
 from __future__ import annotations
 
+import os
 import subprocess
 from dataclasses import dataclass
 
@@ -30,6 +31,15 @@ class GitHubClient:
         return f"{scheme}://{self._token}@{rest}"
 
     def clone(self, clone_url: str, dest: str, branch: str | None = None) -> None:
+        # Local directory ingestion (demo / tests): copy the tree when the
+        # source is a plain path rather than a git repo / URL.
+        if os.path.isdir(clone_url) and not clone_url.endswith(".git"):
+            if not os.path.isdir(os.path.join(clone_url, ".git")):
+                import shutil
+
+                shutil.copytree(clone_url, dest, dirs_exist_ok=True,
+                                ignore=shutil.ignore_patterns(".git"))
+                return
         cmd = ["git", "clone", "--depth", "50", self._authed_url(clone_url), dest]
         if branch:
             cmd[3:3] = ["--branch", branch]
