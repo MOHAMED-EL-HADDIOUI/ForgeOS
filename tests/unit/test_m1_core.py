@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from services.indexer.index import index_directory, reciprocal_rank_fusion  # noqa: E402
+from services.indexer.index import index_directory, reciprocal_rank_fusion
 
 
 def test_rrf_prefers_consensus():

@@ -1,15 +1,14 @@
 """Alembic environment: autogenerate against apps.api.models Base."""
 
+import sys
 from logging.config import fileConfig
+from pathlib import Path
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-import sys
-from pathlib import Path
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from apps.api.models import Base  # noqa: E402
+from apps.api.models import Base
 
 config = context.config
 if config.config_file_name:

@@ -1,0 +1,22 @@
+[tool.ruff]
+# Pinned in .github/workflows/lint.yml (ruff==0.16.6): CI installs latest by
+# default, and newer ruff versions enable new stable rules that break the build.
+target-version = "py312"
+
+[tool.ruff.lint.per-file-ignores]
+# B008: `Depends` in defaults is FastAPI's documented idiom, not a real
+# mutable-default / call-in-default bug.
+"apps/api/*.py" = ["B008"]
+# Agent / tool / sandbox / indexer / evaluator boundary code must survive
+# arbitrary failures from LLMs, subprocesses, Docker, and untrusted repo
+# contents without killing a run — broad catches and best-effort
+# try/except pass|continue are the deliberate resilience policy here.
+"services/agent/*.py" = ["BLE001", "S110", "S112"]
+"services/executor/*.py" = ["BLE001", "S110", "S112"]
+"services/indexer/*.py" = ["BLE001", "S110", "S112"]
+"services/evaluator/*.py" = ["BLE001", "S110", "S112"]
+"services/github/*.py" = ["BLE001", "S110", "S112"]
+"apps/api/tasks.py" = ["BLE001", "S110", "S112"]
+"packages/sdk/cli.py" = ["BLE001"]
+# Demo runner must report model/tool failures as a verdict, not crash.
+"tests/live_demo_run.py" = ["BLE001"]

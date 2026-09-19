@@ -158,3 +158,130 @@ class AuditLog(Base, TimestampMixin):
     actor: Mapped[str] = mapped_column(String(128), default="system")
     action: Mapped[str] = mapped_column(String(128), nullable=False)
     payload: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class Organization(Base, TimestampMixin):
+    __tablename__ = "organizations"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    name: Mapped[str] = mapped_column(String(256), nullable=False)
+    slug: Mapped[str] = mapped_column(String(256), unique=True, nullable=False)
+
+
+class Dependency(Base, TimestampMixin):
+    __tablename__ = "dependencies"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    repository_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("repositories.id"), nullable=False)
+    name: Mapped[str] = mapped_column(String(256), nullable=False)
+    version: Mapped[str] = mapped_column(String(128), default="")
+    ecosystem: Mapped[str] = mapped_column(String(64), default="unknown")  # pypi, npm, cargo, go
+    is_dev: Mapped[bool] = mapped_column(default=False)
+    vulnerability_count: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class Issue(Base, TimestampMixin):
+    __tablename__ = "issues"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    repository_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("repositories.id"), nullable=False)
+    issue_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(String(512), nullable=False)
+    body: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(32), default="open")  # open/closed
+    author: Mapped[str] = mapped_column(String(128), default="")
+
+
+class PullRequest(Base, TimestampMixin):
+    __tablename__ = "pull_requests"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    repository_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("repositories.id"), nullable=False)
+    pr_number: Mapped[int] = mapped_column(Integer, default=0)
+    title: Mapped[str] = mapped_column(String(512), nullable=False)
+    body: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(32), default="open")  # open/closed/merged
+    base_branch: Mapped[str] = mapped_column(String(128), default="main")
+    head_branch: Mapped[str] = mapped_column(String(128), nullable=False)
+    diff_summary: Mapped[str] = mapped_column(Text, default="")
+
+
+class Commit(Base, TimestampMixin):
+    __tablename__ = "commits"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    repository_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("repositories.id"), nullable=False)
+    commit_sha: Mapped[str] = mapped_column(String(64), nullable=False)
+    message: Mapped[str] = mapped_column(Text, default="")
+    author: Mapped[str] = mapped_column(String(128), default="")
+
+
+class GraphNode(Base, TimestampMixin):
+    __tablename__ = "graph_nodes"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    repository_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("repositories.id"), nullable=False)
+    entity_type: Mapped[str] = mapped_column(String(64), nullable=False)  # class/function/module/file/endpoint
+    name: Mapped[str] = mapped_column(String(512), nullable=False)
+    file_path: Mapped[str] = mapped_column(Text, default="")
+    node_metadata: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class GraphEdge(Base, TimestampMixin):
+    __tablename__ = "graph_edges"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    repository_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("repositories.id"), nullable=False)
+    source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("graph_nodes.id"), nullable=False)
+    target_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("graph_nodes.id"), nullable=False)
+    relation_type: Mapped[str] = mapped_column(String(64), nullable=False)  # imports/calls/extends/contains/depends_on
+
+
+class VerificationCheck(Base, TimestampMixin):
+    __tablename__ = "verification_checks"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    verification_run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("verification_runs.id"), nullable=False)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    kind: Mapped[str] = mapped_column(String(64), default="test")  # formatting/lint/unit/typecheck/security/regression/review
+    passed: Mapped[bool] = mapped_column(default=True)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    detail: Mapped[str] = mapped_column(Text, default="")
+
+
+class EvaluationTask(Base, TimestampMixin):
+    __tablename__ = "evaluation_tasks"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    repository_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("repositories.id"), nullable=False)
+    name: Mapped[str] = mapped_column(String(256), nullable=False)
+    kind: Mapped[str] = mapped_column(String(64), default="bug_fixing")  # bug_fixing/refactoring/test_generation/security
+    description: Mapped[str] = mapped_column(Text, default="")
+    prompt: Mapped[str] = mapped_column(Text, default="")
+    target_commit: Mapped[str] = mapped_column(String(64), default="")
+
+
+class EvaluationRun(Base, TimestampMixin):
+    __tablename__ = "evaluation_runs"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("evaluation_tasks.id"), nullable=False)
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("runs.id"), nullable=True)
+    model: Mapped[str] = mapped_column(String(128), nullable=False)
+    success: Mapped[bool] = mapped_column(default=False)
+    pass_rate: Mapped[float] = mapped_column(default=0.0)
+    regression_rate: Mapped[float] = mapped_column(default=0.0)
+    patch_size_lines: Mapped[int] = mapped_column(Integer, default=0)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_used: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(default=0.0)
+    metrics: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class Memory(Base, TimestampMixin):
+    __tablename__ = "memories"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    repository_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("repositories.id"), nullable=True)
+    layer: Mapped[str] = mapped_column(String(64), nullable=False)  # short_term/run/repository/historical
+    key: Mapped[str] = mapped_column(String(256), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    meta: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class ApiKey(Base, TimestampMixin):
+    __tablename__ = "api_keys"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=True)
+    key_hash: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    is_active: Mapped[bool] = mapped_column(default=True)

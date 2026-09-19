@@ -6,14 +6,14 @@ ToolEvent that the caller persists. No LLM calls live in route handlers.
 
 from __future__ import annotations
 
+import sys
 import time
-from dataclasses import dataclass, field
-from typing import Any, Callable
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 import httpx
-
-import sys
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from packages.types.contracts import Plan, ToolEvent
@@ -142,4 +142,4 @@ class CodingAgent(Agent):
         return data["tool"], data.get("arguments", {})
 
 
-__all__ = ["ModelProvider", "LLMClient", "Tool", "Agent", "PlannerAgent", "CodingAgent", "ToolEvent"]
+__all__ = ["Agent", "CodingAgent", "LLMClient", "ModelProvider", "PlannerAgent", "Tool", "ToolEvent"]

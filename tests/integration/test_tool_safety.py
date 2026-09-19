@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from services.agent.tools import build_tools  # noqa: E402
+from services.agent.tools import build_tools
 
 
 def test_write_then_read_roundtrip(tmp_path):

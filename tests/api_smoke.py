@@ -14,10 +14,10 @@ sys.path.insert(0, ".")
 os.environ.setdefault(
     "DATABASE_URL", "postgresql+psycopg://forgeos:change-me-in-.env@127.0.0.1:5432/forgeos")
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-from apps.api.main import app  # noqa: E402
-from apps.api.tasks import index_repository  # noqa: E402
+from apps.api.main import app
+from apps.api.tasks import index_repository
 
 c = TestClient(app)
 

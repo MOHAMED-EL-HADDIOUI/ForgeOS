@@ -30,13 +30,13 @@ MAX_STEPS = 8
 
 
 def sh(cmd: str, cwd: str) -> tuple[int, str]:
-    out = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True, timeout=300)
+    out = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True, timeout=300, check=False)
     return out.returncode, (out.stdout + out.stderr)[-3000:]
 
 
 def extract_json(text: str) -> dict:
     text = text.strip()
-    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S)
+    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
     if m:
         text = m.group(1)
     start = text.find("{")
@@ -61,7 +61,8 @@ def main() -> int:
     assert code != 0, "expected failing tests pre-fix"
 
     # 3. Plan (real LLM call, JSON mode w/ fence-tolerant fallback).
-    repo_ctx = open(os.path.join(ws, "orders.py")).read()
+    with open(os.path.join(ws, "orders.py"), encoding="utf-8") as f:
+        repo_ctx = f.read()
     try:
         plan, usage = PlannerAgent(llm).plan(TASK, repo_ctx)
     except Exception:
@@ -101,13 +102,13 @@ def main() -> int:
 
     # 5. Verify (full suite, real run).
     code, logs = sh("python -m pytest test_orders.py -v", ws)
-    passed = len(re.findall(r"PASSED|passed", logs))
     print(f"[verify] exit={code}\n{logs[-1200:]}")
 
     import subprocess as sp
-    diff = sp.run("git diff --no-index -- /dev/null /dev/null", shell=True, capture_output=True)
+    diff = sp.run("git diff --no-index -- /dev/null /dev/null", shell=True, capture_output=True, check=False)
     _ = diff  # workspace isn't a repo; show the final file instead
-    final = open(os.path.join(ws, "orders.py")).read()
+    with open(os.path.join(ws, "orders.py"), encoding="utf-8") as f:
+        final = f.read()
     print("[final orders.py]\n" + final[:1500])
 
     report = {

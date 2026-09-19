@@ -13,11 +13,11 @@ dev: up
 	@echo "API: http://localhost:8000  Web: http://localhost:3000"
 
 test:
-	python -m pytest apps/api/tests services -q
-	cd apps/web && npm test -- --run 2>/dev/null || echo "web tests: no suite yet (M1)"
+	python -m pytest tests/unit tests/integration -q
+	cd apps/web && npm test -- --run
 
 lint:
-	ruff check apps/api services packages 2>/dev/null || python -m ruff check apps/api services packages
+	ruff check apps/api services packages tests 2>/dev/null || python -m ruff check apps/api services packages tests
 	cd apps/web && npx eslint . 2>/dev/null || echo "web lint: run after scaffold"
 
 format:
