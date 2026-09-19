@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="ForgeOS logo">
+  <defs>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5a05a"/>
+      <stop offset="0.55" stop-color="#e8622c"/>
+      <stop offset="1" stop-color="#c24a1a"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#161a20"/>
+      <stop offset="1" stop-color="#0d0f12"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="url(#tile)"/>
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="none" stroke="#2a2f37" stroke-width="3"/>
+
+  <!-- forged F: stem + two slanted bars (chiseled ends) -->
+  <rect x="76" y="62" width="34" height="130" fill="url(#ember)"/>
+  <polygon points="76,62 188,62 174,96 76,96" fill="url(#ember)"/>
+  <polygon points="76,116 170,116 158,146 76,146" fill="url(#ember)"/>
+
+  <!-- anvil baseline -->
+  <rect x="62" y="202" width="132" height="7" rx="3.5" fill="#2a2f37"/>
+  <rect x="62" y="202" width="72" height="7" rx="3.5" fill="url(#ember)"/>
+
+  <!-- spark -->
+  <path d="M196 40 L200.5 54.5 L215 59 L200.5 63.5 L196 78 L191.5 63.5 L177 59 L191.5 54.5 Z" fill="#ffcf99"/>
+  <circle cx="216" cy="88" r="4" fill="#e8622c"/>
+</svg>
